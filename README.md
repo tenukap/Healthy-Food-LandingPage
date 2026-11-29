@@ -1,8 +1,6 @@
-# The Goodness Kitchen: landing page
+# Salad — healthy food landing page
 
-Concept demo by Renegade. This is not the official Goodness Kitchen website.
-
-Built with React (JavaScript), Vite, GSAP and three.js.
+A food-seller landing page built with React (JavaScript) and Vite. The design is a replica of a [food landing page concept by uiuxzaid](https://www.pinterest.com/pin/1109504058208195231/).
 
 ## Run it
 
@@ -17,32 +15,38 @@ npm run preview   # serve the production build
 
 On Vercel, import the repo and use the Vite preset.
 
+## Sections
+
+1. **Hero:** a salad carousel. Previous/Next, the arrow keys or a click on a thumbnail spin the bowls around the dashed orbit and swap the title, price and description. It also has a quantity stepper and an Order Now button.
+2. **Fuel Your Body:** copy, a salmon plate that turns as you scroll, and falling basil leaves.
+3. **Our Popular Menu:** category tabs filter the cards. Explore More shows the full menu, and Add to cart updates the cart badge.
+4. **Footer:** address, opening hours, quick links and social links.
+
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
-| `src/data/content.js` | Editable copy and links |
-| `src/components/sections/` | One file per page section |
-| `src/components/layout/` | Navigation, footer, logo |
-| `src/components/ui/` | Reusable pieces: magnetic link, tilt card, split heading, counter |
-| `src/hooks/` | Scroll reveals and in-page scrolling |
-| `src/lib/gsap.js` | GSAP plugin setup |
-| `src/three/createGoodnessBox.js` | The 3D box |
+| `src/data/content.js` | All copy, prices, menu items, categories and image paths |
+| `src/components/` | One file per section, plus `Reveal`, `Leaf` and `Icons` |
+| `src/context/CartContext.jsx` | Cart count shared by the hero and the menu cards |
+| `src/hooks/useInView.js` | Scroll-into-view detection for reveals |
+| `src/hooks/useScroll.js` | Scroll-linked effects (header, plate spin) and the active nav link |
 | `src/styles/index.css` | All styles |
+| `public/images/` | Salad photos (AI-generated in Canva) |
 
 ## How the animations work in React
 
-- **`useGSAP` instead of `useEffect`:** it undoes the animations and scroll triggers a component created when that component unmounts.
-- **Scoped selectors:** `{ scope: ref }` means `.step` only matches elements inside that component.
-- **Pinned sections:** GSAP wraps a pinned element in a new div, so each pinned element sits inside the component's own `<section>`.
-- **3D box state:** GSAP changes a ref object and the render loop reads it. React does not re-render on each frame.
-- **Cleanup:** the 3D box cancels its render loop and frees GPU memory in `dispose()`.
-- **Reduced motion:** animations are wrapped in `gsap.matchMedia()`, and the page shows all content without pinning.
+There are no animation libraries. Everything uses React state, CSS and the browser's Web Animations API.
 
-`three` is pinned to 0.128.0, the version the original page used. Newer versions changed colour and lighting behaviour, so upgrade it as a separate task and compare the box visually.
+- **Orbit carousel (`Hero.jsx`):** each thumbnail sits on the orbit by angle (`--a`), and CSS transitions move it between slots. A `useLayoutEffect` snaps any thumbnail that wraps around to just outside the visible arc before the browser paints, so it glides in rather than sweeping across the whole circle.
+- **Bowl swap:** `element.animate()` spins the old bowl out, React state swaps the photo, and a second animation spins the new bowl in. A `busy` ref ignores clicks until the animation finishes.
+- **Scroll reveals:** `<Reveal>` uses an `IntersectionObserver` hook and adds the `in` class once.
+- **Scroll-linked motion:** `useScroll` runs at most once per animation frame and writes styles straight to the element through a ref. Spinning the plate therefore does not re-render React on every scroll event.
+- **Menu cards:** cards mount with a CSS "pop" animation. Cards that stay visible keep their `key`, so changing tabs doesn't replay it on them.
+- **Reduced motion:** with `prefers-reduced-motion`, the CSS turns animations off and the carousel swaps instantly.
 
 ## Before launch
 
-- Add the real PickMe Food link (`PICKME_URL` in `src/data/content.js`).
-- Replace the AI-generated placeholder photos.
-- Confirm the health claims and contact details with The Goodness Kitchen.
+- Replace the sample menu names, prices and ratings in `src/data/content.js`.
+- Replace the placeholder contact details and social links.
+- The paneer, cabbage and crunchy photos are lower resolution than the others. Re-export them at 800px or more.
